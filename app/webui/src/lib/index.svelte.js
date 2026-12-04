@@ -11,6 +11,7 @@ export const globals = $state({
     characters: null,
     current_char: null,
     animator: null,
+    expressions: null,
     bgImg: '/flowers.gif',
     defaultbg: '/flowers.gif'
 });

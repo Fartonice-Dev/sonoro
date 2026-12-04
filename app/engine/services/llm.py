@@ -35,7 +35,6 @@ class LLM:
         self.model = model if model and self.client else None
 
     def set_character(self, config):
-        self.save_mem()
         self.context.select_character(config)
 
     @staticmethod

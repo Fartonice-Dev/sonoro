@@ -7,6 +7,7 @@
     import { Animator } from './animator';
     import { onMount } from 'svelte';
     import { globals } from '$lib/index.svelte';
+    import { Expressions } from './expressions';
 
     let log = false;
 
@@ -57,6 +58,9 @@
 
                     animator = new Animator(vrm, camera, loader);
                     globals.animator = animator;
+                    
+                    const expressions = new Expressions(vrm);
+                    globals.expressions = expressions;
 
                     globals.conn.emit('getAnimations');
                 },

@@ -56,6 +56,50 @@ export class Animator {
             new VRMAnimationLoaderPlugin(parser)
         );
         this.gltfLoader = gltfLoader;
+
+        this.blink = {
+            interval: THREE.MathUtils.randFloat(4, 10),
+            duration: 0.1,
+            elapsed: 0,
+            status: 'waiting',
+            weight: 0,
+            isDouble: false,
+            doubleChance: 0.2,
+
+            update: (deltaTime) => {
+                this.blink.elapsed += deltaTime;
+
+                if (this.blink.status === 'waiting' && this.blink.elapsed >= this.blink.interval) {
+                    this.blink.isDouble = Math.random() < this.blink.doubleChance;
+                    this.blink.status = 'closing';
+                    this.blink.elapsed = 0;
+
+                } else if (this.blink.status === 'closing') {
+                    const t = Math.min(this.blink.elapsed / this.blink.duration, 1);
+                    this.blink.weight = this.ease(t);
+                    if (t >= 1) {
+                        this.blink.status = 'opening';
+                        this.blink.elapsed = 0;
+                    }
+
+                } else if (this.blink.status === 'opening') {
+                    const t = Math.min(this.blink.elapsed / this.blink.duration, 1);
+                    this.blink.weight = 1 - this.ease(t);
+                    if (t >= 1) {
+                        this.blink.status = 'waiting';
+                        this.blink.elapsed = 0;
+                        this.blink.interval = this.blink.isDouble ? THREE.MathUtils.randFloat(0.1, 0.3) : THREE.MathUtils.randFloat(4, 10);
+                        this.blink.isDouble = false;
+                    }
+                }
+
+                this.model.expressionManager.setValue('blink', this.blink.weight);
+            }
+        };
+    }
+
+    ease(t) {
+        return t * t * (3 - 2 * t);
     }
 
     dispose() {
@@ -66,11 +110,8 @@ export class Animator {
     }
 
     update(deltaTime) {
-        // const start = performance.now();
-
         if (this.mixer) this.mixer.update(deltaTime);
-
-        // const mixerTime = performance.now();
+        this.blink.update(deltaTime);
 
         if (this.walkDirection !== 0) {
             this.model.scene.position.x += this.walkDirection * this.moveSpeed * deltaTime;
@@ -86,14 +127,6 @@ export class Animator {
                 if (this.walkDirection === -1 && this.model.scene.position.x <= 0) this.stopWalking();
             }
         }
-
-        // const end = performance.now();
-
-        // this.profile = {
-        //     mixer: mixerTime - start,
-        //     walking: end - mixerTime,
-        //     total: end - start
-        // };
     }
 
     checkIfOffscreen() {
